@@ -1,0 +1,61 @@
+<div id="berita-jember" style="font-family:'Segoe UI',sans-serif;max-width:1100px;margin:auto;background:#f8f9fa;padding:20px;border-radius:10px;">
+  <h2 style="color:#0a2342;margin-bottom:10px;">Berita Terbaru</h2>
+  <p id="status" style="font-size:0.9rem;color:#666;">Memuat berita...</p>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;">
+    <div id="berita-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:15px;"></div>
+    <aside style="background:#fff;border-radius:10px;padding:15px;box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+      <h3 style="margin-top:0;color:#0a2342;">Topik Populer</h3>
+      <div id="tags" style="margin-bottom:20px;">
+        <span style="background:#e8eef6;padding:5px 10px;border-radius:20px;margin:3px;display:inline-block;">Pemerintahan</span>
+        <span style="background:#e8eef6;padding:5px 10px;border-radius:20px;margin:3px;display:inline-block;">Kecelakaan</span>
+        <span style="background:#e8eef6;padding:5px 10px;border-radius:20px;margin:3px;display:inline-block;">Pariwisata</span>
+        <span style="background:#e8eef6;padding:5px 10px;border-radius:20px;margin:3px;display:inline-block;">Olahraga</span>
+      </div>
+      <h3 style="color:#0a2342;">Newsletter</h3>
+      <p style="font-size:0.9rem;">Dapatkan ringkasan harian ke email Anda.</p>
+      <form onsubmit="alert('Terima kasih telah mendaftar!');return false;">
+        <input type="email" placeholder="email@contoh.com" required
+               style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-bottom:8px;">
+        <button type="submit" style="width:100%;padding:8px;background:#0a2342;color:#fff;border:none;border-radius:6px;cursor:pointer;">Daftar</button>
+      </form>
+      <h3 style="margin-top:25px;color:#0a2342;">Terkini</h3>
+      <ul id="terkini" style="list-style:none;padding-left:0;font-size:0.9rem;"></ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyHcmOsy7_d5LMytgf4UHnmsWTABPfvPhHK7w3_HD7B1IpsWHC8D-3v9jW_L9XYAZF3sNLikKK7MQS/pub?output=csv";
+  const status = document.getElementById('status');
+  try {
+    const res = await fetch(sheetURL);
+    const csv = await res.text();
+    const rows = csv.split("\n").slice(1).filter(r => r.trim());
+    const berita = rows.map(r => {
+      const [id, judul, tanggal, kategori, ringkasan, isi, gambar, penulis] = r.split(",");
+      return { id, judul, tanggal, kategori, ringkasan, isi, gambar, penulis };
+    }).slice(0,3); // hanya 3 berita terbaru
+
+    const list = document.getElementById('berita-list');
+    const latest = document.getElementById('terkini');
+    status.textContent = `Menampilkan ${berita.length} artikel`;
+
+    list.innerHTML = berita.map(b => `
+      <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);overflow:hidden;display:flex;flex-direction:column;">
+        <img src="${b.gambar}" alt="${b.judul}" style="width:100%;height:150px;object-fit:cover;">
+        <div style="padding:12px;">
+          <a href="#" style="font-weight:bold;color:#1a237e;text-decoration:none;">${b.judul}</a>
+          <div style="font-size:0.8rem;color:#777;margin:4px 0;">${b.tanggal} • ${b.kategori}</div>
+          <p style="font-size:0.9rem;color:#333;margin:0;">${b.ringkasan}</p>
+        </div>
+      </div>
+    `).join('');
+
+    latest.innerHTML = berita.map(b => `<li style="margin-bottom:6px;"><strong>${b.judul}</strong><br><span style="color:#777;">${b.tanggal}</span></li>`).join('');
+  } catch (e) {
+    status.textContent = "Gagal memuat berita.";
+    console.error(e);
+  }
+})();
+</script>
